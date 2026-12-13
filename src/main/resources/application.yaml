@@ -1,8 +1,51 @@
 spring:
   application:
     name: vendor-service
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    table: vendor_schema_history
+  messages:
+    basename: messages-common
+    encoding: UTF-8
+  kafka:
+    bootstrap-servers: ${LAAWE_BOOTSTRAP_KFK_SERVER}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+request-topic:
+  create-log-topic: system-audit-logs
+  create-notification-topic: system-notifications
+
 server:
   port: 8082
+
+security:
+  trusted-proxy-addresses: "127.0.0.1,0:0:0:0:0:0:0:1,::1"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  tracing:
+    sampling:
+      probability: ${TRACING_PROBABILITY:1.0}
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://localhost:9411/api/v2/spans}
+
 springdoc:
   api-docs:
     enabled: ${SWAGGER_ENABLED:true}
